@@ -2,7 +2,7 @@
 
 **NASA Space Apps Challenge | Aerospace engineering and software prototype**
 
-[![Build and tests](https://github.com/maahithium/Vigil/actions/workflows/verify.yml/badge.svg)](https://github.com/maahithium/Vigil/actions/workflows/verify.yml)
+[Live simulation](https://maahithium.github.io/maahithium/vigil/) · [Build and tests](https://github.com/maahithium/Vigil/actions/workflows/verify.yml)
 
 [Maahith Malhotra — engineering portfolio](https://github.com/maahithium)
 
