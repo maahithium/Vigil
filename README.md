@@ -54,7 +54,7 @@ React, TypeScript, Vite, Tailwind CSS, Lucide React, Node.js test runner and tsx
 Use a maintained Node.js LTS release compatible with the Vite version in package.json.
 
 ```sh
-git clone https://github.com/maahith06/Vigil.git
+git clone https://github.com/maahithium/Vigil.git
 cd Vigil
 npm install
 npm run dev
