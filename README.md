@@ -2,6 +2,10 @@
 
 **NASA Space Apps Challenge | Aerospace engineering and software prototype**
 
+[![Build and tests](https://github.com/maahithium/Vigil/actions/workflows/verify.yml/badge.svg)](https://github.com/maahithium/Vigil/actions/workflows/verify.yml)
+
+[Maahith Malhotra — engineering portfolio](https://github.com/maahithium)
+
 VIGIL explores how a crew could interpret physiological and environmental telemetry during deep-space missions, where communication delays prevent immediate support from Earth. It is an interactive simulation, not a deployed clinical system or certified medical device.
 
 ## Engineering highlights
