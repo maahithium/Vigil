@@ -1,22 +1,19 @@
-# Security Policy
+# Security and data handling
 
-## Zero-Secret Architecture & Verification
+VIGIL is an educational simulation. Use synthetic telemetry only; do not enter real medical records or other sensitive information.
 
-The VIGIL repository has undergone an automated and manual security audit prior to publication to guarantee:
+## Configuration
 
-1. **Zero Hardcoded Secrets:** No API keys, access tokens, passwords, private certificates, or cloud service credentials exist within the codebase or Git history.
-2. **Environment Variable Hygiene:** Only `.env.example` is committed, providing placeholder variables (`MY_GEMINI_API_KEY`, `MY_APP_URL`).
-3. **Hardened Gitignore:** `.gitignore` blocks all variations of `.env`, `.env.*`, `*.pem`, `*.key`, `*.cert`, `build/`, `dist/`, and local test artifacts.
-4. **Synthetic Data Only:** All telemetry, crew profiles, and sensor records represent synthetic aerospace medical simulation models; no protected health information (PHI) or personal data is stored.
-5. **Offline Independence:** The core application and all 6 mission scenarios run entirely client-side without requiring external network connectivity or remote authentication.
+- Keep credentials and local environment files outside version control.
+- Use placeholder values in tracked configuration templates.
+- Review source files, deployment configuration and Git history for accidental credential exposure before publishing or deploying.
+- Never inject a private API key into a browser bundle. Any future external API integration should use a suitably protected server-side endpoint.
+- Rotate any credential suspected of exposure.
 
----
+A clean working tree does not establish that earlier commits or deployed assets are free of secrets. No unconditional security guarantee is made.
 
-## Reporting a Security Vulnerability
+## Reporting
 
-If you discover a security vulnerability or accidental exposure in this project:
+If you discover a vulnerability, avoid posting credentials or sensitive reproduction details in a public issue. Use GitHub's private vulnerability reporting feature if enabled, or contact the repository maintainer privately.
 
-1. **Do not open a public issue.**
-2. Send an email with details of the vulnerability, steps to reproduce, and impact to the repository maintainer.
-3. You will receive an acknowledgment within 48 hours.
-4. Once validated, a fix will be published promptly in a new release.
+This project is a prototype, not a certified clinical or spacecraft system.
