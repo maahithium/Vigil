@@ -101,3 +101,25 @@ test('formatDataFreshness formats seconds accurately', () => {
   assert.equal(formatDataFreshness(35), '35s ago');
   assert.equal(formatDataFreshness(180), '3m ago');
 });
+
+
+test('invalid numeric telemetry does not appear normal', () => {
+  assert.equal(calculateZScore(NaN, 60, 4), null);
+  assert.equal(calculateZScore(68, 60, Infinity), null);
+  assert.equal(calculateZScore(68, NaN, 4), null);
+  const baseline: BaselineReference = {
+    mean: 60, stdDev: 4, acceptableMin: 48, acceptableMax: 82,
+    unit: 'bpm', nominalDirection: 'neutral',
+  };
+  assert.equal(evaluateMetricSeverity(NaN, baseline), 'warning');
+  assert.equal(evaluateMetricSeverity(Infinity, baseline), 'warning');
+});
+
+test('missing or invalid CO2 telemetry yields an undetermined warning', () => {
+  for (const value of [null, NaN, Infinity]) {
+    const result = detectHypercapniaSyndrome(value, 7.2, 220, 55);
+    assert.equal(result.detected, false);
+    assert.equal(result.severity, 'warning');
+    assert.match(result.explanation, /undetermined/);
+  }
+});
