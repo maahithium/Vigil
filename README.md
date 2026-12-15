@@ -6,7 +6,7 @@
 
 [Maahith Malhotra — engineering portfolio](https://github.com/maahithium)
 
-VIGIL explores how a crew could interpret physiological and environmental telemetry during deep-space missions, where communication delays prevent immediate support from Earth. It is an interactive simulation, not a deployed clinical system or certified medical device.
+VIGIL explores how a crew could interpret physiological and environmental telemetry during deep-space missions, where communication delays prevent immediate support from Earth. It is an interactive simulation, not a deployed clinical system or certified medical device. The briefing assistant uses scripted responses locally; it does not send telemetry or questions to an AI service.
 
 ## Engineering highlights
 
