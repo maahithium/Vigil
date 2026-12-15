@@ -60,7 +60,7 @@ Use a maintained Node.js LTS release compatible with the Vite version in package
 ```sh
 git clone https://github.com/maahithium/Vigil.git
 cd Vigil
-npm install
+npm ci
 npm run dev
 ```
 
@@ -88,4 +88,4 @@ The repository contains automated tests; test and build results should be verifi
 
 ### Reliability review (December 2026)
 
-Additional regression checks cover invalid statistical references, unknown freshness, non-finite comparisons and unavailable secondary signals. These checks protect the simulation's numerical and reporting contracts; they do not establish clinical thresholds or safety for operational use.
+The committed dependency lock is verified with npm ci. Additional regression checks cover invalid statistical references, unknown freshness, non-finite comparisons and unavailable secondary signals. These checks protect the simulation's numerical and reporting contracts; they do not establish clinical thresholds or safety for operational use.
