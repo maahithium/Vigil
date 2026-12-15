@@ -10,7 +10,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { MetricReading, HealthAlert, MissionContext } from '../types/health';
-import { GoogleGenAI } from '@google/genai';
 
 interface FlightSurgeonAssistantModalProps {
   missionContext: MissionContext;
@@ -120,37 +119,8 @@ In deep-space transit (14-minute one-way radio latency to Earth), medical decisi
     setErrorMsg(null);
 
     try {
-      const contextSummary = generateLocalSurgeonNote();
-      const prompt = `You are the autonomous Flight Surgeon on the Ares-V Deep-Space Mars Transit mission.
-The astronaut ${missionContext.crewMember.name} has submitted the following inquiry.
-Ground communication with Earth has a 14-minute one-way delay.
-
-CURRENT ONBOARD TELEMETRY CONTEXT:
-${contextSummary}
-
-ASTRONAUT INQUIRY:
-"${query}"
-
-Provide a concise, scientifically grounded aerospace medicine response. Cite spaceflight physiological mechanisms (fluid shift, radiation, SANS, hypercapnia, bone remodeling) appropriately. Clearly state operational recommendations. Keep tone professional and calm.`;
-
-      const ai = new GoogleGenAI();
-      const result = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-      });
-
-      if (result.text) {
-        setResponse(result.text);
-      } else {
-        throw new Error('No response returned from model.');
-      }
-    } catch (err: any) {
-      // In deep space with high latency or offline simulation, use deterministic aerospace knowledge engine
-      const deterministicAnswer = getDeterministicAerospaceConsult(query);
-      setResponse(deterministicAnswer);
-      setErrorMsg(
-        'Deep-Space Autonomous Mode Active (14m Earth latency): Debrief synthesized via Onboard Space Medicine Knowledge Base.'
-      );
+      setResponse('SIMULATION ONLY — not medical or flight guidance.\n\n' + getDeterministicAerospaceConsult(query));
+      setErrorMsg('Offline demonstration: scripted scenario notes, not a live AI consultation.');
     } finally {
       setIsLoading(false);
     }
@@ -164,17 +134,17 @@ Provide a concise, scientifically grounded aerospace medicine response. Cite spa
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#C96E2E]" />
             <h1 className="text-base font-bold text-[#26231F]">
-              Autonomous Flight Surgeon Briefing & Clinical Consultation
+              Simulated Flight Surgeon Briefing
             </h1>
           </div>
           <p className="text-xs text-[#6B655E]">
-            Autonomous telemetry synthesis with onboard aerospace medicine reasoning.
+            Scripted examples using synthetic telemetry; not validated medical or operational advice.
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs font-semibold text-[#4F7A5A] bg-[#4F7A5A]/15 px-3 py-1.5 rounded-lg border border-[#4F7A5A]/30">
           <ShieldCheck className="w-4 h-4 text-[#4F7A5A]" />
-          <span>100% OPERATIONAL OFFLINE</span>
+          <span>OFFLINE SIMULATION</span>
         </div>
       </div>
 
