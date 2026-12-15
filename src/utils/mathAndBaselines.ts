@@ -4,7 +4,7 @@ import { BaselineReference, SeverityLevel, PvtTrial, PvtAssessmentResult } from 
  * Calculates standard z-score (deviations from personal baseline mean)
  */
 export function calculateZScore(value: number | null, mean: number, stdDev: number): number | null {
-  if (value === null || stdDev <= 0) return null;
+  if (value === null || !Number.isFinite(value) || !Number.isFinite(mean) || !Number.isFinite(stdDev) || stdDev <= 0) return null;
   const z = (value - mean) / stdDev;
   return Math.round(z * 100) / 100;
 }
@@ -16,7 +16,7 @@ export function evaluateMetricSeverity(
   value: number | null,
   baseline: BaselineReference
 ): SeverityLevel {
-  if (value === null) {
+  if (value === null || !Number.isFinite(value)) {
     // Missing data is UNKNOWN/WARNING, never assumed nominal!
     return 'warning';
   }
@@ -163,11 +163,11 @@ export function detectHypercapniaSyndrome(
   pvtReactionTimeMs: number | null,
   hrvRmssd: number | null
 ): MultiSignalDetection {
-  if (co2Reading === null) {
+  if (co2Reading === null || !Number.isFinite(co2Reading)) {
     return {
       alertId: 'hypercapnia_risk',
       detected: false,
-      severity: 'nominal',
+      severity: 'warning',
       contributingMetrics: [],
       explanation: 'ECLSS CO2 sensor offline; risk undetermined.',
     };
