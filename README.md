@@ -67,12 +67,12 @@ npm run dev
 Open the local URL printed by Vite (the development script specifies port 3000).
 
 ```sh
-npm run test
-npm run lint
+npm run test       # 13 unit tests (Node test runner)
+npm run typecheck  # tsc --noEmit
 npm run build
 ```
 
-The repository contains automated tests; test and build results should be verified in the target environment before deployment.
+CI runs all three on every push and pull request, from the committed lockfile (`npm ci`). The tests cover z-scores, severity classification, PVT metrics, multi-signal detection, and the edge cases that must never read as nominal: missing readings, invalid baselines, non-finite values and unknown data freshness.
 
 ## Scope and limitations
 
@@ -85,7 +85,3 @@ The repository contains automated tests; test and build results should be verifi
 ## Licence
 
 [MIT](LICENSE).
-
-### Reliability review (December 2026)
-
-The committed dependency lock is verified with npm ci. Additional regression checks cover invalid statistical references, unknown freshness, non-finite comparisons and unavailable secondary signals. These checks protect the simulation's numerical and reporting contracts; they do not establish clinical thresholds or safety for operational use.
