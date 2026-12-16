@@ -123,3 +123,37 @@ test('missing or invalid CO2 telemetry yields an undetermined warning', () => {
     assert.match(result.explanation, /undetermined/);
   }
 });
+
+test('invalid reference parameters are warnings', () => {
+  const base: BaselineReference = {mean: 60, stdDev: 4, acceptableMin: 48, acceptableMax: 82, unit:'bpm', nominalDirection:'neutral'};
+  for (const override of [{stdDev:0},{stdDev:-1},{mean:NaN},{acceptableMax:Infinity},{acceptableMin:90},{mean:100}]) {
+    assert.equal(evaluateMetricSeverity(60,{...base,...override}), 'warning');
+  }
+  assert.equal(calculateZScore(Number.MAX_VALUE, -Number.MAX_VALUE, 1), null);
+});
+
+test('invalid elapsed times are not live telemetry', () => {
+  for (const value of [-1, NaN, Infinity]) assert.equal(formatDataFreshness(value),'Freshness unknown');
+});
+
+test('invalid comparisons cannot claim improvement', () => {
+  for (const [pre, post] of [[NaN, 2],[1, Infinity],[Number.MAX_VALUE,-Number.MAX_VALUE]]) {
+    const result = calculateReassessmentDelta(pre, post, 'units');
+    assert.equal(result.isImprovement, false);
+    assert.equal(result.text,'Comparison unavailable');
+    assert.ok(Number.isFinite(result.deltaPct));
+  }
+});
+
+test('missing secondary signals or isolated elevated CO2 do not imply nominal status', () => {
+  for (const v of [null, NaN, Infinity, -1]) {
+    const result = detectHypercapniaSyndrome(2.1,v,220,55);
+    assert.equal(result.detected,false);
+    assert.equal(result.severity,'warning');
+    const high = detectHypercapniaSyndrome(3.4,v,220,55);
+    assert.equal(high.detected,false);
+    assert.equal(high.severity,'warning');
+  }
+  assert.equal(detectHypercapniaSyndrome(3.4,7,220,55).severity,'warning');
+  assert.equal(detectHypercapniaSyndrome(-1,7,220,55).severity,'warning');
+});

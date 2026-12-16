@@ -6,7 +6,7 @@ import { BaselineReference, SeverityLevel, PvtTrial, PvtAssessmentResult } from 
 export function calculateZScore(value: number | null, mean: number, stdDev: number): number | null {
   if (value === null || !Number.isFinite(value) || !Number.isFinite(mean) || !Number.isFinite(stdDev) || stdDev <= 0) return null;
   const z = (value - mean) / stdDev;
-  return Math.round(z * 100) / 100;
+  return Number.isFinite(z * 100) ? Math.round(z * 100) / 100 : null;
 }
 
 /**
@@ -22,6 +22,11 @@ export function evaluateMetricSeverity(
   }
 
   const { acceptableMin, acceptableMax, mean, stdDev, nominalDirection } = baseline;
+
+  // Invalid reference parameters must never make a reading appear nominal.
+  if (![acceptableMin, acceptableMax, mean, stdDev].every(Number.isFinite) ||
+      stdDev <= 0 || acceptableMin > acceptableMax ||
+      mean < acceptableMin || mean > acceptableMax) return 'warning';
 
   // Severe out of bounds (beyond acceptable min/max)
   if (value < acceptableMin || value > acceptableMax) {
@@ -117,6 +122,7 @@ export function calculatePvtMetrics(
  * Computes human-readable relative data freshness
  */
 export function formatDataFreshness(secondsAgo: number): string {
+  if (!Number.isFinite(secondsAgo) || secondsAgo < 0) return 'Freshness unknown';
   if (secondsAgo < 5) return 'Live (< 5s)';
   if (secondsAgo < 60) return `${Math.round(secondsAgo)}s ago`;
   const minutes = Math.floor(secondsAgo / 60);
@@ -134,11 +140,17 @@ export function calculateReassessmentDelta(
   unit: string,
   higherIsBetter: boolean = false
 ): { deltaPct: number; text: string; isImprovement: boolean } {
+  if (!Number.isFinite(preValue) || !Number.isFinite(postValue)) {
+    return { deltaPct: 0, text: 'Comparison unavailable', isImprovement: false };
+  }
   if (preValue === 0) {
     return { deltaPct: 0, text: 'No baseline change', isImprovement: false };
   }
   const delta = postValue - preValue;
   const deltaPct = Math.round((delta / preValue) * 1000) / 10;
+  if (!Number.isFinite(delta) || !Number.isFinite(deltaPct)) {
+    return { deltaPct: 0, text: 'Comparison unavailable', isImprovement: false };
+  }
   const sign = delta > 0 ? '+' : '';
   const text = `${sign}${delta.toFixed(1)} ${unit} (${sign}${deltaPct}%)`;
 
@@ -163,7 +175,7 @@ export function detectHypercapniaSyndrome(
   pvtReactionTimeMs: number | null,
   hrvRmssd: number | null
 ): MultiSignalDetection {
-  if (co2Reading === null || !Number.isFinite(co2Reading)) {
+  if (co2Reading === null || !Number.isFinite(co2Reading) || co2Reading < 0) {
     return {
       alertId: 'hypercapnia_risk',
       detected: false,
@@ -174,9 +186,10 @@ export function detectHypercapniaSyndrome(
   }
 
   const isCo2High = co2Reading >= 3.2; // space standard nominal < 2.5 - 3.0 mmHg
-  const isSleepLow = sleepDurationHrs !== null && sleepDurationHrs < 5.8;
-  const isPvtImpaired = pvtReactionTimeMs !== null && pvtReactionTimeMs > 300;
-  const isHrvDepressed = hrvRmssd !== null && hrvRmssd < 38;
+  const usable = (v: number | null): v is number => v !== null && Number.isFinite(v) && v >= 0;
+  const isSleepLow = usable(sleepDurationHrs) && sleepDurationHrs < 5.8;
+  const isPvtImpaired = usable(pvtReactionTimeMs) && pvtReactionTimeMs > 300;
+  const isHrvDepressed = usable(hrvRmssd) && hrvRmssd < 38;
 
   const count = [isCo2High, isSleepLow, isPvtImpaired, isHrvDepressed].filter(Boolean).length;
 
@@ -198,6 +211,13 @@ export function detectHypercapniaSyndrome(
     };
   }
 
+  if (isCo2High || ![sleepDurationHrs, pvtReactionTimeMs, hrvRmssd].every(usable)) {
+    return {
+      alertId: 'hypercapnia_fatigue_syndrome', detected: false, severity: 'warning',
+      contributingMetrics: isCo2High ? ['eclss_co2'] : [],
+      explanation: 'Combined scenario criteria not met; elevated CO2 or unavailable secondary readings prevent a nominal assessment.',
+    };
+  }
   return {
     alertId: 'hypercapnia_fatigue_syndrome',
     detected: false,
